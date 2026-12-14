@@ -1,27 +1,34 @@
-package com.mayconrob.breadflow.ui.screens
+﻿package com.mayconrob.breadflow.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -42,16 +49,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
 import com.mayconrob.breadflow.domain.model.Category
+import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
 import com.mayconrob.breadflow.ui.components.DateRangePickerDialog
+import com.mayconrob.breadflow.ui.components.TransactionFilterBottomSheet
 import com.mayconrob.breadflow.ui.components.TransactionItem
+import com.mayconrob.breadflow.ui.components.TransactionOptionsBottomSheet
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.viewmodel.ExtratoTransacoesUiState
 import com.mayconrob.breadflow.ui.viewmodel.ExtratoTransacoesViewModel
 import com.mayconrob.breadflow.ui.viewmodel.enums.OrdemTransacao
 import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroData
 import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroTransacao
-import com.mayconrob.breadflow.ui.components.TransactionOptionsBottomSheet
 
 @Composable
 fun TransactionListRoute(
@@ -72,6 +81,7 @@ fun TransactionListRoute(
         onTipoFiltroTransacaoChanged = viewModel::onTipoFiltroTransacaoChanged,
         onOrdemTransacaoChanged = viewModel::onOrdemTransacaoChanged,
         onPeriodoDataChanged = viewModel::onPeriodoDataChanged,
+        onLimparFiltros = viewModel::onLimparFiltros,
         onEditTransactionClick = { item -> onNavigateToEditTransaction(item.transaction.id) },
         onDetailTransactionClick = { item -> onNavigateToTransactionDetail(item.transaction.id) },
         onDeleteTransactionClick = viewModel::deleteTransaction,
@@ -79,24 +89,40 @@ fun TransactionListRoute(
     )
 }
 
+@OptIn(
+    ExperimentalLayoutApi::class)
 @Composable
 fun TransactionListScreen(
     state: ExtratoTransacoesUiState,
     categories: List<Category>,
     onSearchQueryChanged: (String) -> Unit,
     onCategoryFilterChanged: (Long?) -> Unit,
+
+    
     onTipoFiltroDataChanged: (TipoFiltroData) -> Unit,
     onTipoFiltroTransacaoChanged: (TipoFiltroTransacao) -> Unit,
     onOrdemTransacaoChanged: (OrdemTransacao) -> Unit,
     onPeriodoDataChanged: (Long?, Long?) -> Unit,
+    onLimparFiltros: () -> Unit,
     onEditTransactionClick: (TransactionWithCategory) -> Unit,
     onDetailTransactionClick: (TransactionWithCategory) -> Unit,
     onDeleteTransactionClick: (TransactionWithCategory) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showFilterBottomSheet by remember { mutableStateOf(false) }
     var showDateRangePicker by remember { mutableStateOf(false) }
     var transactionToDelete by remember { mutableStateOf<TransactionWithCategory?>(null) }
     var selectedTransactionForOptions by remember { mutableStateOf<TransactionWithCategory?>(null) }
+
+    // Contador de filtros aplicados que diferem do padrão
+    val filtrosAtivosCount = remember(state) {
+        var count = 0
+        if (state.tipoFiltroData != TipoFiltroData.HOJE) count++
+        if (state.categoriaFiltroIds.isNotEmpty()) count += state.categoriaFiltroIds.size
+        if (state.ordemTransacao != OrdemTransacao.MAIS_RECENTES) count++
+        if (state.tipoFiltroTransacao != TipoFiltroTransacao.TODAS) count++
+        count
+    }
 
     Column(
         modifier = modifier
@@ -114,187 +140,179 @@ fun TransactionListScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        OutlinedTextField(
-            value = state.buscaQuery,
-            onValueChange = onSearchQueryChanged,
-            label = { Text(stringResource(R.string.text_search_transaction)) },
-            placeholder = { Text(stringResource(R.string.text_search_transaction_placeholder)) },
-            leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-            trailingIcon = if (state.buscaQuery.isNotEmpty()) {
-                {
-                    IconButton(onClick = { onSearchQueryChanged("") }) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.label_clear_search)
-                        )
+        // Barra de busca + Botão de Filtro Avançado
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = state.buscaQuery,
+                onValueChange = onSearchQueryChanged,
+                label = { Text(stringResource(R.string.text_search_transaction)) },
+                placeholder = { Text(stringResource(R.string.text_search_transaction_placeholder)) },
+                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
+                trailingIcon = if (state.buscaQuery.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { onSearchQueryChanged(String.empty) }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.label_clear_search)
+                            )
+                        }
+                    }
+                } else null,
+                supportingText = if (state.buscaQuery.isNotEmpty() &&
+                    (if (state.buscaQuery.trim().startsWith(Tag.PREFIX))
+                        state.buscaQuery.trim().removePrefix(Tag.PREFIX).trim()
+                    else state.buscaQuery.trim()).length < 2
+                ) {
+                    { Text(stringResource(R.string.text_search_min_chars_hint)) }
+                } else null,
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+
+            )
+
+            BadgedBox(
+                badge = {
+                    if (filtrosAtivosCount > 0) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ) {
+                            Text("$filtrosAtivosCount")
+                        }
                     }
                 }
-            } else null,
-            supportingText = if (state.buscaQuery.isNotEmpty() &&
-                (if (state.buscaQuery.trim().startsWith("#"))
-                    state.buscaQuery.trim().removePrefix("#").trim()
-                else state.buscaQuery.trim()).length < 2
             ) {
-                { Text(stringResource(R.string.text_search_min_chars_hint)) }
-            } else null,
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+                FilledTonalIconButton(
+                    onClick = { showFilterBottomSheet = true },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.size(54.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.FilterList,
+                        contentDescription = stringResource(R.string.cd_filters_button)
+                    )
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        LazyRow {
-            item {
-                FilterChip(
-                    selected = state.tipoFiltroData == TipoFiltroData.HOJE,
-                    onClick = { onTipoFiltroDataChanged(TipoFiltroData.HOJE) },
-                    label = { Text(stringResource(R.string.text_today)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                FilterChip(
-                    selected = state.tipoFiltroData == TipoFiltroData.ULTIMOS_7_DIAS,
-                    onClick = { onTipoFiltroDataChanged(TipoFiltroData.ULTIMOS_7_DIAS) },
-                    label = { Text(stringResource(R.string.text_last_seven_days)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                val isPeriodoActive = state.tipoFiltroData == TipoFiltroData.PERIODO
-                val periodoLabel =
-                    if (isPeriodoActive && state.dataInicioTimestamp != null && state.dataFimTimestamp != null) {
-                        stringResource(
-                            R.string.text_from_to_date,
-                            Formatters.formatShortDate(state.dataInicioTimestamp),
-                            Formatters.formatShortDate(state.dataFimTimestamp)
-                        )
-                    } else {
-                        stringResource(R.string.text_period_by_date)
-                    }
-
-                FilterChip(
-                    selected = isPeriodoActive,
-                    onClick = { showDateRangePicker = true },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.DateRange,
-                            contentDescription = null
-                        )
-                    },
-                    label = { Text(periodoLabel) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        LazyRow {
-            item {
-                FilterChip(
-                    selected = state.tipoFiltroTransacao == TipoFiltroTransacao.TODAS,
-                    onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.TODAS) },
-                    label = { Text(stringResource(R.string.text_all_types_transaction)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                FilterChip(
-                    selected = state.tipoFiltroTransacao == TipoFiltroTransacao.ENTRADAS,
-                    onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.ENTRADAS) },
-                    label = { Text(stringResource(R.string.text_entries)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                FilterChip(
-                    selected = state.tipoFiltroTransacao == TipoFiltroTransacao.SAIDAS,
-                    onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.SAIDAS) },
-                    label = { Text(stringResource(R.string.text_exits)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-        }
-
-        LazyRow {
-            item {
-                FilterChip(
-                    selected = state.categoriaFiltroIds.isEmpty(),
-                    onClick = { onCategoryFilterChanged(null) },
-                    label = { Text(stringResource(R.string.text_all_categories)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            items(categories) { cat ->
-                FilterChip(
-                    selected = cat.id in state.categoriaFiltroIds,
-                    onClick = { onCategoryFilterChanged(cat.id) },
-                    label = { Text(cat.name) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        // Balões de Tipo de Transação (Todas, Entradas, Saídas)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = stringResource(R.string.label_sort_by),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+            FilterChip(
+                selected = state.tipoFiltroTransacao == TipoFiltroTransacao.TODAS,
+                onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.TODAS) },
+                label = { Text(stringResource(R.string.text_all_types)) }
+            )
+            FilterChip(
+                selected = state.tipoFiltroTransacao == TipoFiltroTransacao.ENTRADAS,
+                onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.ENTRADAS) },
+                label = { Text(stringResource(R.string.text_entries)) }
+            )
+            FilterChip(
+                selected = state.tipoFiltroTransacao == TipoFiltroTransacao.SAIDAS,
+                onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.SAIDAS) },
+                label = { Text(stringResource(R.string.text_exits)) }
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        // Balões de Filtros Ativos selecionados no BottomSheet (Removíveis com botão Fechar)
+        val hasActiveRemovableFilters = state.tipoFiltroData != TipoFiltroData.HOJE ||
+                state.categoriaFiltroIds.isNotEmpty() ||
+                state.ordemTransacao != OrdemTransacao.MAIS_RECENTES
 
-        LazyRow {
-            item {
-                FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MAIS_RECENTES,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIS_RECENTES) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Sort,
-                            contentDescription = null
-                        )
-                    },
-                    label = { Text(stringResource(R.string.most_recent)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MAIS_ANTIGAS,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIS_ANTIGAS) },
-                    label = { Text(stringResource(R.string.text_older)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MAIOR_VALOR,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIOR_VALOR) },
-                    label = { Text(stringResource(R.string.highest_value)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
-            }
-            item {
-                FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MENOR_VALOR,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MENOR_VALOR) },
-                    label = { Text(stringResource(R.string.lowest_value)) },
-                    modifier = Modifier.padding(end = 6.dp)
-                )
+        if (hasActiveRemovableFilters) {
+            Spacer(modifier = Modifier.height(4.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Balão removível: Período (caso diferente de HOJE)
+                if (state.tipoFiltroData != TipoFiltroData.HOJE) {
+                    val label = when (state.tipoFiltroData) {
+                        TipoFiltroData.ULTIMOS_7_DIAS -> stringResource(R.string.text_last_seven_days)
+                        TipoFiltroData.MES_ATE_HOJE -> stringResource(R.string.text_month_to_today)
+                        TipoFiltroData.PERIODO -> {
+                            if (state.dataInicioTimestamp != null && state.dataFimTimestamp != null) {
+                                stringResource(
+                                    R.string.text_from_to_date,
+                                    Formatters.formatShortDate(state.dataInicioTimestamp),
+                                    Formatters.formatShortDate(state.dataFimTimestamp)
+                                )
+                            } else {
+                                stringResource(R.string.text_period_by_date)
+                            }
+                        }
+                        TipoFiltroData.HOJE -> String.empty
+                    }
+                    InputChip(
+                        selected = true,
+                        onClick = { onTipoFiltroDataChanged(TipoFiltroData.HOJE) },
+                        label = { Text(label) },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.label_clear_search),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    )
+                }
+
+                // Balões removíveis: Categorias Selecionadas
+                state.categoriaFiltroIds.forEach { catId ->
+                    val category = categories.find { it.id == catId }
+                    val categoryName = category?.name ?: stringResource(R.string.label_category)
+                    InputChip(
+                        selected = true,
+                        onClick = { onCategoryFilterChanged(catId) },
+                        label = { Text(categoryName) },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.label_clear_search),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    )
+                }
+
+                // Balão removível: Ordenação (caso diferente de MAIS_RECENTES)
+                if (state.ordemTransacao != OrdemTransacao.MAIS_RECENTES) {
+                    val label = when (state.ordemTransacao) {
+                        OrdemTransacao.MAIS_ANTIGAS -> stringResource(R.string.text_older)
+                        OrdemTransacao.MAIOR_VALOR -> stringResource(R.string.highest_value)
+                        OrdemTransacao.MENOR_VALOR -> stringResource(R.string.lowest_value)
+                        OrdemTransacao.MAIS_RECENTES -> String.empty
+                    }
+                    InputChip(
+                        selected = true,
+                        onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIS_RECENTES) },
+                        label = { Text(label) },
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.label_clear_search),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
+        // Lista de Transações
         if (state.transacoes.isEmpty()) {
             Text(
                 text = stringResource(R.string.text_nothing_found_for_the_filters),
@@ -316,6 +334,22 @@ fun TransactionListScreen(
         }
     }
 
+    // Bottom Sheet de Filtros Avançados
+    if (showFilterBottomSheet) {
+        TransactionFilterBottomSheet(
+            state = state,
+            categories = categories,
+            onDismiss = { showFilterBottomSheet = false },
+            onTipoFiltroTransacaoChanged = onTipoFiltroTransacaoChanged,
+            onTipoFiltroDataChanged = onTipoFiltroDataChanged,
+            onCategoryFilterChanged = onCategoryFilterChanged,
+            onOrdemTransacaoChanged = onOrdemTransacaoChanged,
+            onOpenDatePicker = { showDateRangePicker = true },
+            onLimparFiltros = onLimparFiltros
+        )
+    }
+
+    // Modal de Opções da Transação selecionada (Editar, Excluir, Detalhes)
     if (selectedTransactionForOptions != null) {
         val target = selectedTransactionForOptions!!
         TransactionOptionsBottomSheet(
@@ -333,6 +367,7 @@ fun TransactionListScreen(
         )
     }
 
+    // Dialog de Seleção de Intervalo de Datas
     if (showDateRangePicker) {
         DateRangePickerDialog(
             initialStartTimestamp = state.dataInicioTimestamp,
@@ -345,6 +380,7 @@ fun TransactionListScreen(
         )
     }
 
+    // Dialog de Confirmação de Exclusão
     if (transactionToDelete != null) {
         val targetTransaction = transactionToDelete!!
         val categoryName =

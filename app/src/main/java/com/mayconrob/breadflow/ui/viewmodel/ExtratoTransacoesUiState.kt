@@ -7,7 +7,7 @@ import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroTransacao
 
 data class ExtratoTransacoesUiState(
     val transacoes: List<TransactionWithCategory> = emptyList(),
-    val buscaQuery: String = "",
+    val buscaQuery: String = String.empty,
     val categoriaFiltroIds: Set<Long> = emptySet(),
     val tipoFiltroData: TipoFiltroData = TipoFiltroData.HOJE,
     val tipoFiltroTransacao: TipoFiltroTransacao = TipoFiltroTransacao.TODAS,

@@ -90,7 +90,7 @@ fun HeroAmountField(
         },
         trailingIcon = {
             if (amountText.isNotEmpty()) {
-                IconButton(onClick = { onAmountChanged("") }) {
+                IconButton(onClick = { onAmountChanged(String.empty) }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.clear_value),

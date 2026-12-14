@@ -105,7 +105,7 @@ fun StatCard(
                                     animationSpec = tween(220)
                                 )
                             },
-                            label = ""
+                            label = String.empty
                         ) { visible ->
                             Text(
                                 text = if (visible) Formatters.formatCurrency(amount) else stringResource(
@@ -164,7 +164,7 @@ fun StatCard(
                             )
                         )
                     },
-                    label = ""
+                    label = String.empty
                 ) { visible ->
                     Text(
                         text = if (visible) Formatters.formatCurrency(amount) else stringResource(

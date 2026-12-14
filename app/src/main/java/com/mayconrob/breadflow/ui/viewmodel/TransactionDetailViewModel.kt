@@ -59,7 +59,7 @@ class TransactionDetailViewModel @Inject constructor(
                         amountText = formattedAmount,
                         type = tx.type,
                         category = item.category,
-                        note = tx.note ?: "",
+                        note = tx.note ?: String.empty,
                         dateTimestamp = tx.dateTimestamp,
                         createdAtTimestamp = tx.createdAtTimestamp,
                         tags = tx.tags,

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * BreadFlow - Gestão Financeira Pessoal
  * Copyright (C) 2026 Maycon Roberto - GitHub: @mayconrob
  *
@@ -114,6 +114,27 @@ object Formatters {
         return Pair(startOf7DaysAgo, endOfToday)
     }
 
+    fun getMonthToTodayRange(): Pair<Long, Long> {
+        val calendar = Calendar.getInstance()
+
+        // Fim de Hoje: 23:59:59.999
+        calendar.set(Calendar.HOUR_OF_DAY, 23)
+        calendar.set(Calendar.MINUTE, 59)
+        calendar.set(Calendar.SECOND, 59)
+        calendar.set(Calendar.MILLISECOND, 999)
+        val endOfToday = calendar.timeInMillis
+
+        // Início do Mês: Dia 1 às 00:00:00.000
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val startOfMonth = calendar.timeInMillis
+
+        return Pair(startOfMonth, endOfToday)
+    }
+
     fun formatShortDateUtc(utcTimestamp: Long): String {
         val format = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).apply {
             timeZone = TimeZone.getTimeZone("UTC")
@@ -194,6 +215,6 @@ object Formatters {
 
     fun removeAccents(text: String): String {
         val normalized = Normalizer.normalize(text, Normalizer.Form.NFD)
-        return "\\p{InCombiningDiacriticalMarks}+".toRegex().replace(normalized, "")
+        return "\\p{InCombiningDiacriticalMarks}+".toRegex().replace(normalized, String.empty)
     }
 }

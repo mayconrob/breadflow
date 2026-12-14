@@ -1,10 +1,11 @@
-package com.mayconrob.breadflow.ui.viewmodel
+﻿package com.mayconrob.breadflow.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mayconrob.breadflow.common.Formatters
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
+import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
 import com.mayconrob.breadflow.domain.repository.ICategoriaRepository
 import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
@@ -37,12 +38,11 @@ class ExtratoTransacoesViewModel @Inject constructor(
     private val categoriaRepository: ICategoriaRepository
 ) : ViewModel() {
 
-    private val _tipoFiltroTransacao = MutableStateFlow(TipoFiltroTransacao.TODAS)
-    val tipoFiltroTransacao = _tipoFiltroTransacao.asStateFlow()
+    private val tipoFiltroTransacao = MutableStateFlow(TipoFiltroTransacao.TODAS)
 
     val categories: StateFlow<List<Category>> = combine(
         categoriaRepository.all,
-        _tipoFiltroTransacao
+        tipoFiltroTransacao
     ) { allCategories, tipoTransacao ->
         val sorted = allCategories.sortedWith(compareBy({ it.type }, { it.name }))
         when (tipoTransacao) {
@@ -56,7 +56,7 @@ class ExtratoTransacoesViewModel @Inject constructor(
         initialValue = emptyList()
     )
 
-    private val searchQuery = MutableStateFlow("")
+    private val searchQuery = MutableStateFlow(String.empty)
     private val selectedCategoryIds = MutableStateFlow<Set<Long>>(emptySet())
     private val tipoFiltroData = MutableStateFlow(TipoFiltroData.HOJE)
     private val ordemTransacao = MutableStateFlow(OrdemTransacao.MAIS_RECENTES)
@@ -76,7 +76,7 @@ class ExtratoTransacoesViewModel @Inject constructor(
             val filtrosParamsFlow = combine(
                 searchQuery,
                 selectedCategoryIds,
-                _tipoFiltroTransacao,
+                tipoFiltroTransacao,
                 ordemTransacao,
                 filtroDataFlow
             ) { query, filterCatIds, tipoTransacao, ordem, filtroData ->
@@ -97,18 +97,20 @@ class ExtratoTransacoesViewModel @Inject constructor(
                 filtrosParamsFlow
             ) { transactions, params ->
                 val trimmedQuery = params.query.trim()
-                val isTagOnlySearch = trimmedQuery.startsWith("#")
+                val isTagOnlySearch = trimmedQuery.startsWith(Tag.PREFIX)
                 val cleanQuery =
-                    if (isTagOnlySearch) trimmedQuery.removePrefix("#") else trimmedQuery
+                    if (isTagOnlySearch) trimmedQuery.removePrefix(Tag.PREFIX) else trimmedQuery
                 val isSearchActive = cleanQuery.length >= 2
                 val normalizedQuery =
-                    if (isSearchActive) Formatters.removeAccents(cleanQuery) else ""
+                    if (isSearchActive) Formatters.removeAccents(cleanQuery) else String.empty
 
                 // Pre-computa ranges de data uma unica vez fora do loop
                 val todayRange =
                     if (params.tipoData == TipoFiltroData.HOJE) Formatters.getTodayRange() else null
                 val last7DaysRange =
                     if (params.tipoData == TipoFiltroData.ULTIMOS_7_DIAS) Formatters.getLast7DaysRange() else null
+                val monthToTodayRange =
+                    if (params.tipoData == TipoFiltroData.MES_ATE_HOJE) Formatters.getMonthToTodayRange() else null
                 val periodRange =
                     if (params.tipoData == TipoFiltroData.PERIODO && params.inicio != null && params.fim != null) {
                         Pair(
@@ -137,6 +139,9 @@ class ExtratoTransacoesViewModel @Inject constructor(
                             ?: true
 
                         TipoFiltroData.ULTIMOS_7_DIAS -> last7DaysRange?.let { timestamp in it.first..it.second }
+                            ?: true
+
+                        TipoFiltroData.MES_ATE_HOJE -> monthToTodayRange?.let { timestamp in it.first..it.second }
                             ?: true
 
                         TipoFiltroData.PERIODO -> periodRange?.let { timestamp in it.first..it.second }
@@ -170,10 +175,22 @@ class ExtratoTransacoesViewModel @Inject constructor(
 
                 // 5. Aplicação da Ordenação dos Resultados
                 val transacoesOrdenadas = when (params.ordem) {
-                    OrdemTransacao.MAIS_RECENTES -> transacoesFiltradas.sortedByDescending { it.transaction.dateTimestamp }
-                    OrdemTransacao.MAIS_ANTIGAS -> transacoesFiltradas.sortedBy { it.transaction.dateTimestamp }
-                    OrdemTransacao.MAIOR_VALOR -> transacoesFiltradas.sortedByDescending { it.transaction.amount }
-                    OrdemTransacao.MENOR_VALOR -> transacoesFiltradas.sortedBy { it.transaction.amount }
+                    OrdemTransacao.MAIS_RECENTES -> transacoesFiltradas.sortedWith(
+                        compareByDescending<TransactionWithCategory> { it.transaction.dateTimestamp }
+                            .thenByDescending { it.transaction.id }
+                    )
+                    OrdemTransacao.MAIS_ANTIGAS -> transacoesFiltradas.sortedWith(
+                        compareBy<TransactionWithCategory> { it.transaction.dateTimestamp }
+                            .thenBy { it.transaction.id }
+                    )
+                    OrdemTransacao.MAIOR_VALOR -> transacoesFiltradas.sortedWith(
+                        compareByDescending<TransactionWithCategory> { it.transaction.amount }
+                            .thenByDescending { it.transaction.id }
+                    )
+                    OrdemTransacao.MENOR_VALOR -> transacoesFiltradas.sortedWith(
+                        compareBy<TransactionWithCategory> { it.transaction.amount }
+                            .thenByDescending { it.transaction.id }
+                    )
                 }
 
                 ExtratoTransacoesUiState(
@@ -216,7 +233,7 @@ class ExtratoTransacoesViewModel @Inject constructor(
     }
 
     fun onTipoFiltroTransacaoChanged(tipo: TipoFiltroTransacao) {
-        _tipoFiltroTransacao.value = tipo
+        tipoFiltroTransacao.value = tipo
         selectedCategoryIds.value = emptySet()
     }
 
@@ -228,6 +245,15 @@ class ExtratoTransacoesViewModel @Inject constructor(
         this.dataInicio.value = dataInicio
         this.dataFim.value = dataFim
         tipoFiltroData.value = TipoFiltroData.PERIODO
+    }
+
+    fun onLimparFiltros() {
+        tipoFiltroData.value = TipoFiltroData.HOJE
+        dataInicio.value = null
+        dataFim.value = null
+        selectedCategoryIds.value = emptySet()
+        ordemTransacao.value = OrdemTransacao.MAIS_RECENTES
+        tipoFiltroTransacao.value = TipoFiltroTransacao.TODAS
     }
 
     fun deleteTransaction(item: TransactionWithCategory) {

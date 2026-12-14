@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <string name="app_name">BreadFlow</string>
     <string name="text_entry">Entrada</string>
     <string name="text_exit">Saída</string>
@@ -60,7 +60,7 @@
     <string name="text_today">Hoje</string>
     <string name="text_last_seven_days">Últimos 7 dias</string>
     <string name="text_from_to_date">%1$s - %2$s</string>
-    <string name="text_all_types_transaction">Todos os tipos</string>
+    <string name="text_all_types">Todos</string>
     <string name="text_all_categories">Todas as categorias</string>
     <string name="text_period_by_date">Período por data</string>
     <string name="label_sort_by">Ordenar por:</string>
@@ -170,4 +170,14 @@
     <string name="label_tags">Tags</string>
     <string name="text_edit">Editar</string>
     <string name="cd_more_options">Mais opções</string>
+    <string name="title_filters">Filtros</string>
+    <string name="action_clear_filters">Limpar</string>
+    <string name="cd_filters_button">Abrir filtros avançados</string>
+    <string name="label_filter_period">Período</string>
+    <string name="label_filter_categories">Categorias</string>
+    <string name="label_filter_transaction_type">Tipo de transação</string>
+    <string name="text_more">Mais</string>
+    <string name="text_less">Menos</string>
+    <string name="text_qty_categories">%1$d categorias</string>
+    <string name="text_month_to_today">Mês até hoje</string>
 </resources>

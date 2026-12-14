@@ -160,7 +160,7 @@ fun TransactionExtraOptionsSection(
                     ),
                     trailingIcon = {
                         if (note.isNotBlank()) {
-                            IconButton(onClick = { onNoteChanged("") }) {
+                            IconButton(onClick = { onNoteChanged(String.empty) }) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
                                     contentDescription = stringResource(R.string.clear_observation),

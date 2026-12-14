@@ -7,11 +7,11 @@ import com.mayconrob.breadflow.domain.model.Tag
 
 data class TransactionDetailUiState(
     val transactionId: Long = 0L,
-    val description: String = "",
-    val amountText: String = "",
+    val description: String = String.empty,
+    val amountText: String = String.empty,
     val type: TransactionType? = null,
     val category: Category? = null,
-    val note: String = "",
+    val note: String = String.empty,
     val dateTimestamp: Long = 0L,
     val createdAtTimestamp: Long = 0L,
     val tags: List<Tag> = emptyList(),

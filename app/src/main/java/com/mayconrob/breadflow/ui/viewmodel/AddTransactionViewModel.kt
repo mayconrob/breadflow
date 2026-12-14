@@ -89,7 +89,7 @@ class AddTransactionViewModel @Inject constructor(
         val digits = rawInput.filter { it.isDigit() }.take(11)
         val parsedCents = digits.toLongOrNull() ?: 0L
         val formatted = if (parsedCents == 0L) {
-            ""
+            String.empty
         } else {
             val bd = BigDecimal(parsedCents).movePointLeft(2)
             currencyFormatter.format(bd)
@@ -114,7 +114,7 @@ class AddTransactionViewModel @Inject constructor(
     }
 
     private fun addTag(rawName: String) {
-        val trimmed = rawName.trim().removePrefix("#")
+        val trimmed = rawName.trim().removePrefix(Tag.PREFIX)
         if (trimmed.isBlank()) return
 
         _uiState.update { current ->
@@ -125,7 +125,7 @@ class AddTransactionViewModel @Inject constructor(
 
                 current.tags.any { it.equals(trimmed, ignoreCase = true) } -> {
                     current.copy(
-                        newTagInput = "",
+                        newTagInput = String.empty,
                         errorMessage = null
                     )
                 }
@@ -133,7 +133,7 @@ class AddTransactionViewModel @Inject constructor(
                 else -> {
                     current.copy(
                         tags = current.tags + trimmed,
-                        newTagInput = "",
+                        newTagInput = String.empty,
                         errorMessage = null
                     )
                 }

@@ -75,7 +75,7 @@ fun CategoryDropdownField(
     Column(modifier = modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedTextField(
-                value = selectedCategory?.name ?: "",
+                value = selectedCategory?.name ?: String.empty,
                 onValueChange = {},
                 readOnly = true,
                 enabled = isEnabled,

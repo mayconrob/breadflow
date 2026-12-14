@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mayconrob.breadflow.R
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag
@@ -83,7 +84,7 @@ class TransactionEditViewModel @Inject constructor(
             if (item != null) {
                 val tx = item.transaction
                 val formattedAmount =
-                    if (tx.amount > BigDecimal.ZERO) currencyFormatter.format(tx.amount) else ""
+                    if (tx.amount > BigDecimal.ZERO) currencyFormatter.format(tx.amount) else String.empty
                 _uiState.update { current ->
                     current.copy(
                         transactionId = tx.id,
@@ -91,7 +92,7 @@ class TransactionEditViewModel @Inject constructor(
                         amountText = formattedAmount,
                         type = tx.type,
                         selectedCategoryId = tx.categoryId,
-                        note = tx.note ?: "",
+                        note = tx.note ?: String.empty,
                         dateTimestamp = tx.dateTimestamp,
                         createdAtTimestamp = tx.createdAtTimestamp,
                         tags = tx.tags.map { it.name },
@@ -145,7 +146,7 @@ class TransactionEditViewModel @Inject constructor(
         val digits = rawInput.filter { it.isDigit() }.take(11)
         val parsedCents = digits.toLongOrNull() ?: 0L
         val formatted = if (parsedCents == 0L) {
-            ""
+            String.empty
         } else {
             val bd = BigDecimal(parsedCents).movePointLeft(2)
             currencyFormatter.format(bd)
@@ -170,7 +171,7 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun addTag(rawName: String) {
-        val trimmed = rawName.trim().removePrefix("#")
+        val trimmed = rawName.trim().removePrefix(Tag.PREFIX)
         if (trimmed.isBlank()) return
 
         _uiState.update { current ->
@@ -181,7 +182,7 @@ class TransactionEditViewModel @Inject constructor(
 
                 current.tags.any { it.equals(trimmed, ignoreCase = true) } -> {
                     current.copy(
-                        newTagInput = "",
+                        newTagInput = String.empty,
                         errorMessage = null
                     )
                 }
@@ -189,7 +190,7 @@ class TransactionEditViewModel @Inject constructor(
                 else -> {
                     current.copy(
                         tags = current.tags + trimmed,
-                        newTagInput = "",
+                        newTagInput = String.empty,
                         errorMessage = null
                     )
                 }
