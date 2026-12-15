@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory

@@ -1,6 +1,7 @@
 package com.mayconrob.breadflow.ui.viewmodel
 
 import androidx.annotation.StringRes
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag

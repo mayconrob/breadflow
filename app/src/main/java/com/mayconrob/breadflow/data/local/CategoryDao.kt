@@ -23,7 +23,7 @@ interface CategoryDao {
 
 
 
-    @Query(String.empty"
+    @Query("""
         SELECT * FROM categories 
         ORDER BY 
             type,
@@ -32,7 +32,7 @@ interface CategoryDao {
                 ELSE 0 
             END ASC,
             name COLLATE NOCASE ASC
-    String.empty")
+    """)
     fun getAll(): Flow<List<CategoryEntity>>
 
 

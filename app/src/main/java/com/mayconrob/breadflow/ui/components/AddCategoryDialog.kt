@@ -39,6 +39,7 @@ import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
 import java.math.BigDecimal
 import androidx.core.graphics.toColorInt
+import com.mayconrob.breadflow.common.empty
 
 @Composable
 fun AddCategoryDialog(

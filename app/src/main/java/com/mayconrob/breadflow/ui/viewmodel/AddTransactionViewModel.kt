@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mayconrob.breadflow.R
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag

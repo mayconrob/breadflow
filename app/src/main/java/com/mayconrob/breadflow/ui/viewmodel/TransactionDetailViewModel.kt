@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
 import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
