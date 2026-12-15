@@ -1,4 +1,4 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,15 +9,14 @@ import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.Transaction
-import com.mayconrob.breadflow.domain.repository.ICategoriaRepository
+import com.mayconrob.breadflow.domain.repository.ICategoryRepository
 import com.mayconrob.breadflow.domain.repository.ITagRepository
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,8 +28,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
-    private val transacaoRepository: ITransacaoRepository,
-    private val categoriaRepository: ICategoriaRepository,
+    private val transactionRepository: ITransactionRepository,
+    private val categoryRepository: ICategoryRepository,
     private val tagRepository: ITagRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -42,7 +41,7 @@ class AddTransactionViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddTransactionUiState(type = initialType))
     val uiState: StateFlow<AddTransactionUiState> = _uiState.asStateFlow()
 
-    val categories: StateFlow<List<Category>> = categoriaRepository.all
+    val categories: StateFlow<List<Category>> = categoryRepository.all
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -183,7 +182,7 @@ class AddTransactionViewModel @Inject constructor(
                 createdAtTimestamp = System.currentTimeMillis(),
                 tags = domainTags
             )
-            transacaoRepository.insert(transaction)
+            transactionRepository.insert(transaction)
             _uiState.update { it.copy(isSaving = false) }
             onSuccess()
         }

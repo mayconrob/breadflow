@@ -1,11 +1,11 @@
 package com.mayconrob.breadflow.data.repository.di
 
-import com.mayconrob.breadflow.data.repository.CategoriaRepositoryImpl
+import com.mayconrob.breadflow.data.repository.CategoryRepositoryImpl
 import com.mayconrob.breadflow.data.repository.TagRepositoryImpl
-import com.mayconrob.breadflow.data.repository.TransacaoRepositoryImpl
-import com.mayconrob.breadflow.domain.repository.ICategoriaRepository
+import com.mayconrob.breadflow.data.repository.TransactionRepositoryImpl
+import com.mayconrob.breadflow.domain.repository.ICategoryRepository
 import com.mayconrob.breadflow.domain.repository.ITagRepository
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -18,15 +18,15 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindCategoriaRepository(
-        impl: CategoriaRepositoryImpl
-    ): ICategoriaRepository
+    abstract fun bindCategoryRepository(
+        impl: CategoryRepositoryImpl
+    ): ICategoryRepository
 
     @Binds
     @Singleton
-    abstract fun bindTransacaoRepository(
-        impl: TransacaoRepositoryImpl
-    ): ITransacaoRepository
+    abstract fun bindTransactionRepository(
+        impl: TransactionRepositoryImpl
+    ): ITransactionRepository
 
     @Binds
     @Singleton

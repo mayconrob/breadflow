@@ -1,4 +1,4 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -7,7 +7,7 @@ import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
 import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +20,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TransactionDetailViewModel @Inject constructor(
-    private val transacaoRepository: ITransacaoRepository,
+    private val transactionRepository: ITransactionRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -45,7 +45,7 @@ class TransactionDetailViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val item = transacaoRepository.all.map { list ->
+            val item = transactionRepository.all.map { list ->
                 list.find { it.transaction.id == transactionId }
             }.firstOrNull()
 
@@ -96,7 +96,7 @@ class TransactionDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isDeleting = true, showDeleteConfirmation = false) }
             try {
-                transacaoRepository.delete(target)
+                transactionRepository.delete(target)
                 _uiState.update { it.copy(isDeleting = false) }
                 onSuccess()
             } catch (e: Exception) {

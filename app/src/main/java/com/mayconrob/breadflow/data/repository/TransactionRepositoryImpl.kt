@@ -1,5 +1,5 @@
 /*
- * BreadFlow - Gestão Financeira Pessoal
+ * BreadFlow - Personal Finance Management
  * Copyright (C) 2026 Maycon Roberto - GitHub: @mayconrob
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,7 +20,7 @@ import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.Transaction
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
@@ -28,10 +28,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class TransacaoRepositoryImpl @Inject constructor(
+class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
     private val tagDao: TagDao
-) : ITransacaoRepository {
+) : ITransactionRepository {
 
     override val all: Flow<List<TransactionWithCategory>> =
         transactionDao.getAllWithCategory().map { list ->

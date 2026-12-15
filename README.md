@@ -6,10 +6,16 @@ Inspirado no conceito do **"pão de cada dia"**, o BreadFlow reflete a gratidão
 
 ---
 
+## 📲 Distribuição Oficial
+
+A distribuição oficial do aplicativo **BreadFlow** é realizada **somente pela Google Play Store**. Não disponibilizamos builds oficiais por meio de sites externos, lojas de aplicativos de terceiros ou outros canais de distribuição.
+
+---
+
 ## 🛡️ Nossos Pilares Inegociáveis
 
 1. 🌐 **Sempre Open Source (GPLv3)**: Software livre por convicção. O código é transparente, auditável e continuará acessível a todos, sem paywalls, planos pagos ou recursos ocultos.
-2. 🔒 **Device-First (Privacidade Absoluta)**: Os dados financeiros pertencem **única e exclusivamente a você**. O armazenamento é 100% local no seu smartphone (Room Database). Nenhum extrato, saldo ou transação é enviado para nuvens de terceiros ou minerado para anúncios.
+2. 🔒 **Device-First (Privacidade Absoluta)**: Os dados financeiros pertencem **única e exclusivamente a você**. O armazenamento é 100% local no seu smartphone (Room Database). Nenhum extrato, saldo ou transação é enviado para nuvens de terceiros ou minerado para anúncios. O aplicativo não possui nem solicita permissão de acesso à internet (`android.permission.INTERNET`).
 3. 🌾 **Foco & Fluidez**: Interface rápida e intuitiva (*Hero Amount*, digitação estilo bancário em tempo real e divulgação progressiva). Registrar um café ou o almoço leva menos de 3 segundos, sem formulários burocráticos.
 4. 🏗️ **Qualidade Técnica & Estudo Contínuo**: Desenvolvido na vanguarda do ecossistema Android — Single Activity Architecture, Jetpack Compose, Material 3, Clean Architecture (Domain, Data, UI), Coroutines, Flow e Hilt.
 5. 🤖 **Parceria com Inteligência Artificial**: Desenvolvido explorando o estado da arte da engenharia de software contemporânea, onde o desenvolvedor e a IA colaboram para projetar componentes visuais e padrões arquiteturais de alta qualidade.
@@ -23,7 +29,7 @@ Inspirado no conceito do **"pão de cada dia"**, o BreadFlow reflete a gratidão
 - 🗂️ **Categorização Inteligente:** Organização de receitas e despesas por categorias personalizáveis com cores e limites de orçamento.
 - 📈 **Painel de Controle (Dashboard):** Visão consolidada do saldo total, entradas/saídas do mês e acompanhamento do teto de orçamento por categoria.
 - 📜 **Extrato Financeiro Avançado:** Histórico ordenável (mais recentes, mais antigas, maior/menor valor) com filtros cumulativos por data, tipo e categorias.
-- 💾 **100% Offline e Seguro:** Opera perfeitamente sem internet e guarda tudo localmente.
+- 💾 **100% Offline e Seguro:** Opera de forma totalmente offline, guardando tudo localmente e sem declarar permissão de acesso à internet (`android.permission.INTERNET`).
 - 🎨 **Material 3 Dark Theme:** Visual escuro elegante, moderno e confortável para o uso diário.
 
 ## 🛠️ Tecnologias e Arquitetura
@@ -32,8 +38,7 @@ O projeto foi estruturado seguindo rigorosamente as recomendações de arquitetu
 
 - **Linguagem:** [Kotlin](https://kotlinlang.org/)
 - **UI Framework:** [Jetpack Compose](https://developer.android.com/jetpack/compose) com [Material 3](https://m3.material.io/)
-- **Arquitetura:** Clean Architecture + MVVM (Model-View-ViewModel) com separação estrita de camadas (`common`, `data`, `domain`, 
-- `ui`)
+- **Arquitetura:** Clean Architecture + MVVM (Model-View-ViewModel) com separação estrita de camadas (`common`, `data`, `domain`, `ui`)
 - **Persistência Local:** [Room Database](https://developer.android.com/training/data-storage/room)
 - **Concorrência & Reatividade:** Kotlin Coroutines & StateFlow
 - **Injeção de Dependências:** Hilt (Dagger)

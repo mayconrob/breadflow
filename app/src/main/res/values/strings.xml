@@ -115,7 +115,7 @@
     <string name="text_category_freelance">Freelance</string>
     <string name="text_category_prolabore">Pró-labore</string>
     <string name="text_category_transfer">Transferência / Depósito</string>
-    <string name="text_category_bolsa_familia">Bolsa Família</string>
+    <string name="text_category_benefits">Benefícios</string>
     <string name="text_category_retirement">Aposentadoria</string>
     <string name="text_category_pension">Pensão</string>
     <string name="text_category_other_entries">Outras entradas</string>
@@ -179,5 +179,9 @@
     <string name="text_more">Mais</string>
     <string name="text_less">Menos</string>
     <string name="text_qty_categories">%1$d categorias</string>
+    <plurals name="label_budget_categories_count">
+        <item quantity="one">%1$d categoria</item>
+        <item quantity="other">%1$d categorias</item>
+    </plurals>
     <string name="text_month_to_today">Mês até hoje</string>
 </resources>

@@ -1,6 +1,6 @@
 /*
- * BreadFlow - Gestão Financeira Pessoal
- * Copyright (C) 2026 Maycon Roberto GitHub: @mayconrob
+ * BreadFlow - Personal Finance Management
+ * Copyright (C) 2026 Maycon Roberto - GitHub: @mayconrob
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -8,14 +8,14 @@
  * (at your option) any later version.
  */
 
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mayconrob.breadflow.domain.model.Category
-import com.mayconrob.breadflow.domain.repository.ICategoriaRepository
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
 import com.mayconrob.breadflow.domain.enums.TransactionType
+import com.mayconrob.breadflow.domain.model.Category
+import com.mayconrob.breadflow.domain.repository.ICategoryRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,18 +25,18 @@ import java.math.BigDecimal
 import javax.inject.Inject
 
 @HiltViewModel
-class GerenciamentoCategoriasViewModel @Inject constructor(
-    private val categoriaRepository: ICategoriaRepository,
-    private val transacaoRepository: ITransacaoRepository
+class CategoryManagementViewModel @Inject constructor(
+    private val categoryRepository: ICategoryRepository,
+    private val transactionRepository: ITransactionRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(GerenciamentoCategoriasUiState())
-    val uiState: StateFlow<GerenciamentoCategoriasUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(CategoryManagementUiState())
+    val uiState: StateFlow<CategoryManagementUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            categoriaRepository.all.collect { categories ->
+            categoryRepository.all.collect { categories ->
                 _uiState.value = _uiState.value.copy(
-                    categorias = categories
+                    categories = categories
                 )
             }
         }
@@ -55,25 +55,25 @@ class GerenciamentoCategoriasViewModel @Inject constructor(
                 budgetLimit = budgetLimit,
                 colorHex = colorHex
             )
-            categoriaRepository.insert(category)
+            categoryRepository.insert(category)
         }
     }
 
     fun updateCategory(category: Category) {
         viewModelScope.launch {
-            categoriaRepository.update(category)
+            categoryRepository.update(category)
         }
     }
 
     fun deleteCategory(category: Category) {
         viewModelScope.launch {
-            val hasTransactions = transacaoRepository.hasTransactionsForCategory(category.id)
+            val hasTransactions = transactionRepository.hasTransactionsForCategory(category.id)
             if (hasTransactions) {
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "Não é possível excluir a categoria \"${category.name}\" pois existem transações vinculadas a ela."
                 )
             } else {
-                categoriaRepository.delete(category)
+                categoryRepository.delete(category)
             }
         }
     }

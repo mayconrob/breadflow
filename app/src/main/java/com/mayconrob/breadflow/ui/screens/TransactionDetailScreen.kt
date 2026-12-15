@@ -69,9 +69,9 @@ import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
-import com.mayconrob.breadflow.ui.viewmodel.TransactionDetailEvent
-import com.mayconrob.breadflow.ui.viewmodel.TransactionDetailUiState
-import com.mayconrob.breadflow.ui.viewmodel.TransactionDetailViewModel
+import com.mayconrob.breadflow.ui.TransactionDetailEvent
+import com.mayconrob.breadflow.ui.TransactionDetailUiState
+import com.mayconrob.breadflow.ui.TransactionDetailViewModel
 
 @Composable
 fun TransactionDetailRoute(
@@ -183,22 +183,18 @@ fun TransactionDetailScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Badge do Tipo
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(dynamicAccentColor.copy(alpha = 0.15f))
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = typeLabel,
-                            color = dynamicAccentColor,
+                    // Título do Tipo
+                    Text(
+                        text = typeLabel,
+                        style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
-                    }
+                            fontSize = 18.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     // Big Amount
                     Text(

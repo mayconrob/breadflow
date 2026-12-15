@@ -29,23 +29,23 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import com.mayconrob.breadflow.R
+import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.ui.CategoryBudgetUiState
 import com.mayconrob.breadflow.ui.theme.AccentIndigo
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
 import com.mayconrob.breadflow.ui.theme.WarningYellow
-import com.mayconrob.breadflow.ui.viewmodel.OrcamentoCategoriaUiState
-import com.mayconrob.breadflow.common.Formatters
-import androidx.core.graphics.toColorInt
 
 @Composable
 fun CategoryBudgetCard(
-    consumption: OrcamentoCategoriaUiState,
+    consumption: CategoryBudgetUiState,
     modifier: Modifier = Modifier
 ) {
-    val percentageDouble = consumption.porcentagemConsumida.toDouble()
+    val percentageDouble = consumption.consumedPercentage.toDouble()
     val context = LocalContext.current
 
     val progressColor = when {
@@ -60,7 +60,7 @@ fun CategoryBudgetCard(
     val accessibilityText = stringResource(
         R.string.cd_text_percentage_value,
         visualText,
-        consumption.categoria.name
+        consumption.category.name
     )
 
     Box(
@@ -84,7 +84,7 @@ fun CategoryBudgetCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     val catColor = try {
-                        Color(consumption.categoria.colorHex.toColorInt())
+                        Color(consumption.category.colorHex.toColorInt())
                     } catch (e: Exception) {
                         AccentIndigo
                     }
@@ -96,7 +96,7 @@ fun CategoryBudgetCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = consumption.categoria.name,
+                        text = consumption.category.name,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1
@@ -138,7 +138,7 @@ fun CategoryBudgetCard(
                 Text(
                     text = stringResource(
                         R.string.label_spent, Formatters.formatCurrency(
-                            consumption.totalGasto
+                            consumption.totalSpent
                         )
                     ),
                     style = MaterialTheme.typography.bodyMedium,
@@ -147,7 +147,7 @@ fun CategoryBudgetCard(
                 Text(
                     stringResource(
                         R.string.label_ceiling,
-                        Formatters.formatCurrency(consumption.categoria.budgetLimit)
+                        Formatters.formatCurrency(consumption.category.budgetLimit)
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)

@@ -23,7 +23,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -52,23 +51,23 @@ import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
+import com.mayconrob.breadflow.ui.TransactionHistoryUiState
+import com.mayconrob.breadflow.ui.TransactionHistoryViewModel
 import com.mayconrob.breadflow.ui.components.DateRangePickerDialog
 import com.mayconrob.breadflow.ui.components.TransactionFilterBottomSheet
 import com.mayconrob.breadflow.ui.components.TransactionItem
 import com.mayconrob.breadflow.ui.components.TransactionOptionsBottomSheet
+import com.mayconrob.breadflow.ui.enums.DateFilterType
+import com.mayconrob.breadflow.ui.enums.TransactionFilterType
+import com.mayconrob.breadflow.ui.enums.TransactionSortOrder
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
-import com.mayconrob.breadflow.ui.viewmodel.ExtratoTransacoesUiState
-import com.mayconrob.breadflow.ui.viewmodel.ExtratoTransacoesViewModel
-import com.mayconrob.breadflow.ui.viewmodel.enums.OrdemTransacao
-import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroData
-import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroTransacao
 
 @Composable
 fun TransactionListRoute(
     onNavigateToEditTransaction: (Long) -> Unit,
     onNavigateToTransactionDetail: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ExtratoTransacoesViewModel = hiltViewModel()
+    viewModel: TransactionHistoryViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val categories by viewModel.categories.collectAsState()
@@ -78,11 +77,11 @@ fun TransactionListRoute(
         categories = categories,
         onSearchQueryChanged = viewModel::onSearchQueryChanged,
         onCategoryFilterChanged = viewModel::onCategoryFilterChanged,
-        onTipoFiltroDataChanged = viewModel::onTipoFiltroDataChanged,
-        onTipoFiltroTransacaoChanged = viewModel::onTipoFiltroTransacaoChanged,
-        onOrdemTransacaoChanged = viewModel::onOrdemTransacaoChanged,
-        onPeriodoDataChanged = viewModel::onPeriodoDataChanged,
-        onLimparFiltros = viewModel::onLimparFiltros,
+        onDateFilterTypeChanged = viewModel::onDateFilterTypeChanged,
+        onTransactionFilterTypeChanged = viewModel::onTransactionFilterTypeChanged,
+        onSortOrderChanged = viewModel::onSortOrderChanged,
+        onDateRangeChanged = viewModel::onDateRangeChanged,
+        onClearFilters = viewModel::onClearFilters,
         onEditTransactionClick = { item -> onNavigateToEditTransaction(item.transaction.id) },
         onDetailTransactionClick = { item -> onNavigateToTransactionDetail(item.transaction.id) },
         onDeleteTransactionClick = viewModel::deleteTransaction,
@@ -90,21 +89,18 @@ fun TransactionListRoute(
     )
 }
 
-@OptIn(
-    ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TransactionListScreen(
-    state: ExtratoTransacoesUiState,
+    state: TransactionHistoryUiState,
     categories: List<Category>,
     onSearchQueryChanged: (String) -> Unit,
     onCategoryFilterChanged: (Long?) -> Unit,
-
-    
-    onTipoFiltroDataChanged: (TipoFiltroData) -> Unit,
-    onTipoFiltroTransacaoChanged: (TipoFiltroTransacao) -> Unit,
-    onOrdemTransacaoChanged: (OrdemTransacao) -> Unit,
-    onPeriodoDataChanged: (Long?, Long?) -> Unit,
-    onLimparFiltros: () -> Unit,
+    onDateFilterTypeChanged: (DateFilterType) -> Unit,
+    onTransactionFilterTypeChanged: (TransactionFilterType) -> Unit,
+    onSortOrderChanged: (TransactionSortOrder) -> Unit,
+    onDateRangeChanged: (Long?, Long?) -> Unit,
+    onClearFilters: () -> Unit,
     onEditTransactionClick: (TransactionWithCategory) -> Unit,
     onDetailTransactionClick: (TransactionWithCategory) -> Unit,
     onDeleteTransactionClick: (TransactionWithCategory) -> Unit,
@@ -115,13 +111,12 @@ fun TransactionListScreen(
     var transactionToDelete by remember { mutableStateOf<TransactionWithCategory?>(null) }
     var selectedTransactionForOptions by remember { mutableStateOf<TransactionWithCategory?>(null) }
 
-    // Contador de filtros aplicados que diferem do padrão
     val filtrosAtivosCount = remember(state) {
         var count = 0
-        if (state.tipoFiltroData != TipoFiltroData.HOJE) count++
-        if (state.categoriaFiltroIds.isNotEmpty()) count += state.categoriaFiltroIds.size
-        if (state.ordemTransacao != OrdemTransacao.MAIS_RECENTES) count++
-        if (state.tipoFiltroTransacao != TipoFiltroTransacao.TODAS) count++
+        if (state.dateFilterType != DateFilterType.TODAY) count++
+        if (state.selectedCategoryIds.isNotEmpty()) count += state.selectedCategoryIds.size
+        if (state.sortOrder != TransactionSortOrder.MOST_RECENT) count++
+        if (state.transactionFilterType != TransactionFilterType.ALL) count++
         count
     }
 
@@ -141,19 +136,18 @@ fun TransactionListScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Barra de busca + Botão de Filtro Avançado
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedTextField(
-                value = state.buscaQuery,
+                value = state.searchQuery,
                 onValueChange = onSearchQueryChanged,
                 label = { Text(stringResource(R.string.text_search_transaction)) },
                 placeholder = { Text(stringResource(R.string.text_search_transaction_placeholder)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-                trailingIcon = if (state.buscaQuery.isNotEmpty()) {
+                trailingIcon = if (state.searchQuery.isNotEmpty()) {
                     {
                         IconButton(onClick = { onSearchQueryChanged(String.empty) }) {
                             Icon(
@@ -163,16 +157,15 @@ fun TransactionListScreen(
                         }
                     }
                 } else null,
-                supportingText = if (state.buscaQuery.isNotEmpty() &&
-                    (if (state.buscaQuery.trim().startsWith(Tag.PREFIX))
-                        state.buscaQuery.trim().removePrefix(Tag.PREFIX).trim()
-                    else state.buscaQuery.trim()).length < 2
+                supportingText = if (state.searchQuery.isNotEmpty() &&
+                    (if (state.searchQuery.trim().startsWith(Tag.PREFIX))
+                        state.searchQuery.trim().removePrefix(Tag.PREFIX).trim()
+                    else state.searchQuery.trim()).length < 2
                 ) {
                     { Text(stringResource(R.string.text_search_min_chars_hint)) }
                 } else null,
                 singleLine = true,
                 modifier = Modifier.weight(1f)
-
             )
 
             BadgedBox(
@@ -202,33 +195,31 @@ fun TransactionListScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Balões de Tipo de Transação (Todas, Entradas, Saídas)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             FilterChip(
-                selected = state.tipoFiltroTransacao == TipoFiltroTransacao.TODAS,
-                onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.TODAS) },
+                selected = state.transactionFilterType == TransactionFilterType.ALL,
+                onClick = { onTransactionFilterTypeChanged(TransactionFilterType.ALL) },
                 label = { Text(stringResource(R.string.text_all_types)) }
             )
             FilterChip(
-                selected = state.tipoFiltroTransacao == TipoFiltroTransacao.ENTRADAS,
-                onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.ENTRADAS) },
+                selected = state.transactionFilterType == TransactionFilterType.INCOME,
+                onClick = { onTransactionFilterTypeChanged(TransactionFilterType.INCOME) },
                 label = { Text(stringResource(R.string.text_entries)) }
             )
             FilterChip(
-                selected = state.tipoFiltroTransacao == TipoFiltroTransacao.SAIDAS,
-                onClick = { onTipoFiltroTransacaoChanged(TipoFiltroTransacao.SAIDAS) },
+                selected = state.transactionFilterType == TransactionFilterType.EXPENSE,
+                onClick = { onTransactionFilterTypeChanged(TransactionFilterType.EXPENSE) },
                 label = { Text(stringResource(R.string.text_exits)) }
             )
         }
 
-        // Balões de Filtros Ativos selecionados no BottomSheet (Removíveis com botão Fechar)
-        val hasActiveRemovableFilters = state.tipoFiltroData != TipoFiltroData.HOJE ||
-                state.categoriaFiltroIds.isNotEmpty() ||
-                state.ordemTransacao != OrdemTransacao.MAIS_RECENTES
+        val hasActiveRemovableFilters = state.dateFilterType != DateFilterType.TODAY ||
+                state.selectedCategoryIds.isNotEmpty() ||
+                state.sortOrder != TransactionSortOrder.MOST_RECENT
 
         if (hasActiveRemovableFilters) {
             Spacer(modifier = Modifier.height(4.dp))
@@ -237,27 +228,26 @@ fun TransactionListScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Balão removível: Período (caso diferente de HOJE)
-                if (state.tipoFiltroData != TipoFiltroData.HOJE) {
-                    val label = when (state.tipoFiltroData) {
-                        TipoFiltroData.ULTIMOS_7_DIAS -> stringResource(R.string.text_last_seven_days)
-                        TipoFiltroData.MES_ATE_HOJE -> stringResource(R.string.text_month_to_today)
-                        TipoFiltroData.PERIODO -> {
-                            if (state.dataInicioTimestamp != null && state.dataFimTimestamp != null) {
+                if (state.dateFilterType != DateFilterType.TODAY) {
+                    val label = when (state.dateFilterType) {
+                        DateFilterType.LAST_7_DAYS -> stringResource(R.string.text_last_seven_days)
+                        DateFilterType.MONTH_TO_DATE -> stringResource(R.string.text_month_to_today)
+                        DateFilterType.CUSTOM_PERIOD -> {
+                            if (state.startDateTimestamp != null && state.endDateTimestamp != null) {
                                 stringResource(
                                     R.string.text_from_to_date,
-                                    Formatters.formatShortDate(state.dataInicioTimestamp),
-                                    Formatters.formatShortDate(state.dataFimTimestamp)
+                                    Formatters.formatShortDate(state.startDateTimestamp),
+                                    Formatters.formatShortDate(state.endDateTimestamp)
                                 )
                             } else {
                                 stringResource(R.string.text_period_by_date)
                             }
                         }
-                        TipoFiltroData.HOJE -> String.empty
+                        DateFilterType.TODAY -> String.empty
                     }
                     InputChip(
                         selected = true,
-                        onClick = { onTipoFiltroDataChanged(TipoFiltroData.HOJE) },
+                        onClick = { onDateFilterTypeChanged(DateFilterType.TODAY) },
                         label = { Text(label) },
                         trailingIcon = {
                             Icon(
@@ -269,8 +259,7 @@ fun TransactionListScreen(
                     )
                 }
 
-                // Balões removíveis: Categorias Selecionadas
-                state.categoriaFiltroIds.forEach { catId ->
+                state.selectedCategoryIds.forEach { catId ->
                     val category = categories.find { it.id == catId }
                     val categoryName = category?.name ?: stringResource(R.string.label_category)
                     InputChip(
@@ -287,17 +276,16 @@ fun TransactionListScreen(
                     )
                 }
 
-                // Balão removível: Ordenação (caso diferente de MAIS_RECENTES)
-                if (state.ordemTransacao != OrdemTransacao.MAIS_RECENTES) {
-                    val label = when (state.ordemTransacao) {
-                        OrdemTransacao.MAIS_ANTIGAS -> stringResource(R.string.text_older)
-                        OrdemTransacao.MAIOR_VALOR -> stringResource(R.string.highest_value)
-                        OrdemTransacao.MENOR_VALOR -> stringResource(R.string.lowest_value)
-                        OrdemTransacao.MAIS_RECENTES -> String.empty
+                if (state.sortOrder != TransactionSortOrder.MOST_RECENT) {
+                    val label = when (state.sortOrder) {
+                        TransactionSortOrder.OLDEST -> stringResource(R.string.text_older)
+                        TransactionSortOrder.HIGHEST_AMOUNT -> stringResource(R.string.highest_value)
+                        TransactionSortOrder.LOWEST_AMOUNT -> stringResource(R.string.lowest_value)
+                        TransactionSortOrder.MOST_RECENT -> String.empty
                     }
                     InputChip(
                         selected = true,
-                        onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIS_RECENTES) },
+                        onClick = { onSortOrderChanged(TransactionSortOrder.MOST_RECENT) },
                         label = { Text(label) },
                         trailingIcon = {
                             Icon(
@@ -313,8 +301,7 @@ fun TransactionListScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Lista de Transações
-        if (state.transacoes.isEmpty()) {
+        if (state.transactions.isEmpty()) {
             Text(
                 text = stringResource(R.string.text_nothing_found_for_the_filters),
                 style = MaterialTheme.typography.bodyMedium,
@@ -323,7 +310,7 @@ fun TransactionListScreen(
             )
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(state.transacoes) { item ->
+                items(state.transactions) { item ->
                     TransactionItem(
                         item = item,
                         onClick = { onDetailTransactionClick(it) },
@@ -335,22 +322,20 @@ fun TransactionListScreen(
         }
     }
 
-    // Bottom Sheet de Filtros Avançados
     if (showFilterBottomSheet) {
         TransactionFilterBottomSheet(
             state = state,
             categories = categories,
             onDismiss = { showFilterBottomSheet = false },
-            onTipoFiltroTransacaoChanged = onTipoFiltroTransacaoChanged,
-            onTipoFiltroDataChanged = onTipoFiltroDataChanged,
+            onTransactionFilterTypeChanged = onTransactionFilterTypeChanged,
+            onDateFilterTypeChanged = onDateFilterTypeChanged,
             onCategoryFilterChanged = onCategoryFilterChanged,
-            onOrdemTransacaoChanged = onOrdemTransacaoChanged,
+            onSortOrderChanged = onSortOrderChanged,
             onOpenDatePicker = { showDateRangePicker = true },
-            onLimparFiltros = onLimparFiltros
+            onLimparFiltros = onClearFilters
         )
     }
 
-    // Modal de Opções da Transação selecionada (Editar, Excluir, Detalhes)
     if (selectedTransactionForOptions != null) {
         val target = selectedTransactionForOptions!!
         TransactionOptionsBottomSheet(
@@ -368,20 +353,18 @@ fun TransactionListScreen(
         )
     }
 
-    // Dialog de Seleção de Intervalo de Datas
     if (showDateRangePicker) {
         DateRangePickerDialog(
-            initialStartTimestamp = state.dataInicioTimestamp,
-            initialEndTimestamp = state.dataFimTimestamp,
+            initialStartTimestamp = state.startDateTimestamp,
+            initialEndTimestamp = state.endDateTimestamp,
             onDismiss = { showDateRangePicker = false },
             onConfirm = { start, end ->
-                onPeriodoDataChanged(start, end)
+                onDateRangeChanged(start, end)
                 showDateRangePicker = false
             }
         )
     }
 
-    // Dialog de Confirmação de Exclusão
     if (transactionToDelete != null) {
         val targetTransaction = transactionToDelete!!
         val categoryName =

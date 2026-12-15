@@ -1,4 +1,4 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 sealed interface TransactionDetailEvent {
     data object OnDismissError : TransactionDetailEvent

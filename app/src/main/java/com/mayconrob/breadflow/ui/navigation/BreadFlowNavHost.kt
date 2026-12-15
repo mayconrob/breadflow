@@ -34,7 +34,7 @@ fun BreadFlowNavHost(
                 }
             )
         }
-        composable(Screen.Extrato.route) {
+        composable(Screen.Transactions.route) {
             TransactionListRoute(
                 onNavigateToEditTransaction = { id ->
                     navController.navigate(Screen.EditTransaction.createRoute(id))
@@ -44,7 +44,7 @@ fun BreadFlowNavHost(
                 }
             )
         }
-        composable(Screen.Categorias.route) {
+        composable(Screen.Categories.route) {
             CategoriesRoute()
         }
         composable(

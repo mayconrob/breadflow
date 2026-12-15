@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +53,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.TransactionWithCategory
+import com.mayconrob.breadflow.ui.FinancialDashboardUiState
+import com.mayconrob.breadflow.ui.FinancialDashboardViewModel
 import com.mayconrob.breadflow.ui.components.CategoryBudgetCard
 import com.mayconrob.breadflow.ui.components.MonthYearPickerDialog
 import com.mayconrob.breadflow.ui.components.StatCard
@@ -59,15 +62,13 @@ import com.mayconrob.breadflow.ui.components.TransactionItem
 import com.mayconrob.breadflow.ui.theme.AccentIndigo
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
-import com.mayconrob.breadflow.ui.viewmodel.PainelFinanceiroUiState
-import com.mayconrob.breadflow.ui.viewmodel.PainelFinanceiroViewModel
 
 @Composable
 fun HomeRoute(
     modifier: Modifier = Modifier,
     onNavigateToAddTransaction: (TransactionType?) -> Unit,
     onNavigateToTransactionDetail: (Long) -> Unit,
-    viewModel: PainelFinanceiroViewModel = hiltViewModel(),
+    viewModel: FinancialDashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -87,7 +88,7 @@ fun HomeRoute(
 
 @Composable
 fun HomeScreen(
-    state: PainelFinanceiroUiState,
+    state: FinancialDashboardUiState,
     onAddTransactionClick: () -> Unit,
     onEntriesClick: () -> Unit,
     onExitsClick: () -> Unit,
@@ -175,7 +176,7 @@ fun HomeScreen(
                 // Card Saldo Atual
                 StatCard(
                     title = stringResource(R.string.description_total_balance),
-                    amount = state.resumo.currentBalance,
+                    amount = state.summary.currentBalance,
                     icon = Icons.Default.AccountBalanceWallet,
                     iconTint = AccentIndigo,
                     showIcon = true,
@@ -203,7 +204,7 @@ fun HomeScreen(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     StatCard(
                         title = stringResource(R.string.text_entries),
-                        amount = state.resumo.totalIncome,
+                        amount = state.summary.totalIncome,
                         icon = Icons.Default.ArrowUpward,
                         iconTint = IncomeGreen,
                         dotColor = IncomeGreen,
@@ -216,8 +217,9 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     StatCard(
+
                         title = stringResource(R.string.text_exits),
-                        amount = state.resumo.totalExpenses,
+                        amount = state.summary.totalExpenses,
                         icon = Icons.Default.ArrowDownward,
                         iconTint = ExpenseRed,
                         dotColor = ExpenseRed,
@@ -233,7 +235,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Seção Orçamentos por Categoria
-                if (state.consumosOrcamento.isNotEmpty()) {
+                if (state.categoryBudgets.isNotEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -250,8 +252,13 @@ fun HomeScreen(
                                     context.getString(R.string.title_budget_caps)
                             }
                         )
+                        val categoryCount = state.categoryBudgets.size
                         Text(
-                            text = state.currentMonthLabel,
+                            text = pluralStringResource(
+                                R.plurals.label_budget_categories_count,
+                                categoryCount,
+                                categoryCount
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -260,7 +267,7 @@ fun HomeScreen(
                 }
             }
 
-            items(state.consumosOrcamento) { consumption ->
+            items(state.categoryBudgets) { consumption ->
                 CategoryBudgetCard(consumption = consumption)
                 Spacer(modifier = Modifier.height(10.dp))
             }
@@ -275,7 +282,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
-            if (state.ultimasTransacoes.isEmpty()) {
+            if (state.recentTransactions.isEmpty()) {
                 item {
                     Text(
                         text = stringResource(R.string.text_no_transactions_recorded),
@@ -290,7 +297,7 @@ fun HomeScreen(
                     )
                 }
             } else {
-                items(state.ultimasTransacoes) { item ->
+                items(state.recentTransactions) { item ->
                     TransactionItem(
                         item = item,
                         onClick = { onTransactionClick(it) }

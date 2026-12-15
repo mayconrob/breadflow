@@ -1,4 +1,4 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.annotation.StringRes
 import com.mayconrob.breadflow.common.empty

@@ -1,4 +1,4 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
@@ -10,9 +10,9 @@ import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.Transaction
-import com.mayconrob.breadflow.domain.repository.ICategoriaRepository
+import com.mayconrob.breadflow.domain.repository.ICategoryRepository
 import com.mayconrob.breadflow.domain.repository.ITagRepository
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,8 +32,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TransactionEditViewModel @Inject constructor(
-    private val transacaoRepository: ITransacaoRepository,
-    private val categoriaRepository: ICategoriaRepository,
+    private val transactionRepository: ITransactionRepository,
+    private val categoryRepository: ICategoryRepository,
     private val tagRepository: ITagRepository,
     @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle
@@ -46,7 +46,7 @@ class TransactionEditViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(TransactionEditUiState(transactionId = transactionId))
     val uiState: StateFlow<TransactionEditUiState> = _uiState.asStateFlow()
 
-    val categories: StateFlow<List<Category>> = categoriaRepository.all
+    val categories: StateFlow<List<Category>> = categoryRepository.all
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -77,7 +77,7 @@ class TransactionEditViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val item = transacaoRepository.all.map { list ->
+            val item = transactionRepository.all.map { list ->
                 list.find { it.transaction.id == transactionId }
             }.firstOrNull()
 
@@ -240,7 +240,7 @@ class TransactionEditViewModel @Inject constructor(
                 createdAtTimestamp = state.createdAtTimestamp,
                 tags = domainTags
             )
-            transacaoRepository.update(transaction)
+            transactionRepository.update(transaction)
             _uiState.update { it.copy(isSaving = false) }
             onSuccess()
         }

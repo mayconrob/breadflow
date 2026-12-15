@@ -50,28 +50,27 @@ import androidx.compose.ui.unit.sp
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
 import com.mayconrob.breadflow.domain.model.Category
+import com.mayconrob.breadflow.ui.TransactionHistoryUiState
+import com.mayconrob.breadflow.ui.enums.DateFilterType
+import com.mayconrob.breadflow.ui.enums.TransactionFilterType
+import com.mayconrob.breadflow.ui.enums.TransactionSortOrder
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
-import com.mayconrob.breadflow.ui.viewmodel.ExtratoTransacoesUiState
-import com.mayconrob.breadflow.ui.viewmodel.enums.OrdemTransacao
-import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroData
-import com.mayconrob.breadflow.ui.viewmodel.enums.TipoFiltroTransacao
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TransactionFilterBottomSheet(
-    state: ExtratoTransacoesUiState,
+    state: TransactionHistoryUiState,
     categories: List<Category>,
     onDismiss: () -> Unit,
-    onTipoFiltroTransacaoChanged: (TipoFiltroTransacao) -> Unit,
-    onTipoFiltroDataChanged: (TipoFiltroData) -> Unit,
+    onTransactionFilterTypeChanged: (TransactionFilterType) -> Unit,
+    onDateFilterTypeChanged: (DateFilterType) -> Unit,
     onCategoryFilterChanged: (Long?) -> Unit,
-    onOrdemTransacaoChanged: (OrdemTransacao) -> Unit,
+    onSortOrderChanged: (TransactionSortOrder) -> Unit,
     onOpenDatePicker: () -> Unit,
     onLimparFiltros: () -> Unit
 ) {
     var isCategoriesExpanded by remember { mutableStateOf(false) }
-    // Garante que o sheet abra no tamanho ideal direto, sem pular de partiallyExpanded para expanded ao expandir conteúdo
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
@@ -134,26 +133,26 @@ fun TransactionFilterBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 FilterChip(
-                    selected = state.tipoFiltroTransacao == TipoFiltroTransacao.TODAS,
+                    selected = state.transactionFilterType == TransactionFilterType.ALL,
                     onClick = {
                         isCategoriesExpanded = false
-                        onTipoFiltroTransacaoChanged(TipoFiltroTransacao.TODAS)
+                        onTransactionFilterTypeChanged(TransactionFilterType.ALL)
                     },
                     label = { Text(stringResource(R.string.text_all_types)) }
                 )
                 FilterChip(
-                    selected = state.tipoFiltroTransacao == TipoFiltroTransacao.ENTRADAS,
+                    selected = state.transactionFilterType == TransactionFilterType.INCOME,
                     onClick = {
                         isCategoriesExpanded = false
-                        onTipoFiltroTransacaoChanged(TipoFiltroTransacao.ENTRADAS)
+                        onTransactionFilterTypeChanged(TransactionFilterType.INCOME)
                     },
                     label = { Text(stringResource(R.string.text_entries)) }
                 )
                 FilterChip(
-                    selected = state.tipoFiltroTransacao == TipoFiltroTransacao.SAIDAS,
+                    selected = state.transactionFilterType == TransactionFilterType.EXPENSE,
                     onClick = {
                         isCategoriesExpanded = false
-                        onTipoFiltroTransacaoChanged(TipoFiltroTransacao.SAIDAS)
+                        onTransactionFilterTypeChanged(TransactionFilterType.EXPENSE)
                     },
                     label = { Text(stringResource(R.string.text_exits)) }
                 )
@@ -172,28 +171,28 @@ fun TransactionFilterBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 FilterChip(
-                    selected = state.tipoFiltroData == TipoFiltroData.HOJE,
-                    onClick = { onTipoFiltroDataChanged(TipoFiltroData.HOJE) },
+                    selected = state.dateFilterType == DateFilterType.TODAY,
+                    onClick = { onDateFilterTypeChanged(DateFilterType.TODAY) },
                     label = { Text(stringResource(R.string.text_today)) }
                 )
                 FilterChip(
-                    selected = state.tipoFiltroData == TipoFiltroData.ULTIMOS_7_DIAS,
-                    onClick = { onTipoFiltroDataChanged(TipoFiltroData.ULTIMOS_7_DIAS) },
+                    selected = state.dateFilterType == DateFilterType.LAST_7_DAYS,
+                    onClick = { onDateFilterTypeChanged(DateFilterType.LAST_7_DAYS) },
                     label = { Text(stringResource(R.string.text_last_seven_days)) }
                 )
                 FilterChip(
-                    selected = state.tipoFiltroData == TipoFiltroData.MES_ATE_HOJE,
-                    onClick = { onTipoFiltroDataChanged(TipoFiltroData.MES_ATE_HOJE) },
+                    selected = state.dateFilterType == DateFilterType.MONTH_TO_DATE,
+                    onClick = { onDateFilterTypeChanged(DateFilterType.MONTH_TO_DATE) },
                     label = { Text(stringResource(R.string.text_month_to_today)) }
                 )
 
-                val isPeriodoActive = state.tipoFiltroData == TipoFiltroData.PERIODO
+                val isPeriodoActive = state.dateFilterType == DateFilterType.CUSTOM_PERIOD
                 val periodoLabel =
-                    if (isPeriodoActive && state.dataInicioTimestamp != null && state.dataFimTimestamp != null) {
+                    if (isPeriodoActive && state.startDateTimestamp != null && state.endDateTimestamp != null) {
                         stringResource(
                             R.string.text_from_to_date,
-                            Formatters.formatShortDate(state.dataInicioTimestamp),
-                            Formatters.formatShortDate(state.dataFimTimestamp)
+                            Formatters.formatShortDate(state.startDateTimestamp),
+                            Formatters.formatShortDate(state.endDateTimestamp)
                         )
                     } else {
                         stringResource(R.string.text_period_by_date)
@@ -222,8 +221,8 @@ fun TransactionFilterBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MAIS_RECENTES,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIS_RECENTES) },
+                    selected = state.sortOrder == TransactionSortOrder.MOST_RECENT,
+                    onClick = { onSortOrderChanged(TransactionSortOrder.MOST_RECENT) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
@@ -233,23 +232,23 @@ fun TransactionFilterBottomSheet(
                     label = { Text(stringResource(R.string.most_recent)) }
                 )
                 FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MAIS_ANTIGAS,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIS_ANTIGAS) },
+                    selected = state.sortOrder == TransactionSortOrder.OLDEST,
+                    onClick = { onSortOrderChanged(TransactionSortOrder.OLDEST) },
                     label = { Text(stringResource(R.string.text_older)) }
                 )
                 FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MAIOR_VALOR,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MAIOR_VALOR) },
+                    selected = state.sortOrder == TransactionSortOrder.HIGHEST_AMOUNT,
+                    onClick = { onSortOrderChanged(TransactionSortOrder.HIGHEST_AMOUNT) },
                     label = { Text(stringResource(R.string.highest_value)) }
                 )
                 FilterChip(
-                    selected = state.ordemTransacao == OrdemTransacao.MENOR_VALOR,
-                    onClick = { onOrdemTransacaoChanged(OrdemTransacao.MENOR_VALOR) },
+                    selected = state.sortOrder == TransactionSortOrder.LOWEST_AMOUNT,
+                    onClick = { onSortOrderChanged(TransactionSortOrder.LOWEST_AMOUNT) },
                     label = { Text(stringResource(R.string.lowest_value)) }
                 )
             }
 
-            // 4. Categorias (filtradas dinamicamente pelo Tipo selecionado)
+            // 4. Categorias
             Text(
                 text = stringResource(R.string.label_filter_categories),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
@@ -258,31 +257,29 @@ fun TransactionFilterBottomSheet(
             )
 
             val hasExpanse =
-                state.tipoFiltroTransacao == TipoFiltroTransacao.TODAS && categories.size > 5
+                state.transactionFilterType == TransactionFilterType.ALL && categories.size > 5
             val initialCategories = if (hasExpanse) categories.take(6) else categories
             val remainingCategories = if (hasExpanse) categories.drop(6) else emptyList()
 
-            // Bloco dos primeiros chips (permanece estável na tela)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 FilterChip(
-                    selected = state.categoriaFiltroIds.isEmpty(),
+                    selected = state.selectedCategoryIds.isEmpty(),
                     onClick = { onCategoryFilterChanged(null) },
                     label = { Text(stringResource(R.string.text_all_categories)) }
                 )
                 initialCategories.forEach { cat ->
                     FilterChip(
-                        selected = cat.id in state.categoriaFiltroIds,
+                        selected = cat.id in state.selectedCategoryIds,
                         onClick = { onCategoryFilterChanged(cat.id) },
                         label = { Text(cat.name) }
                     )
                 }
             }
 
-            // Expanse das categorias (quando "Todos os tipos" e mais de 6 categorias)
             if (hasExpanse) {
                 val remainingCount = remainingCategories.size
                 Spacer(modifier = Modifier.height(6.dp))
@@ -296,7 +293,6 @@ fun TransactionFilterBottomSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Lado Esquerdo: "Mais" ou "Menos" com ícone de seta
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -324,8 +320,6 @@ fun TransactionFilterBottomSheet(
                         )
                     }
 
-
-                    // Lado Direito: "x categorias"
                     Text(
                         text = if (isCategoriesExpanded) {
                             stringResource(R.string.text_qty_categories, categories.size)
@@ -339,7 +333,6 @@ fun TransactionFilterBottomSheet(
                     )
                 }
 
-                // Categorias restantes expandindo suavemente para baixo
                 AnimatedVisibility(
                     visible = isCategoriesExpanded,
                     enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
@@ -354,7 +347,7 @@ fun TransactionFilterBottomSheet(
                     ) {
                         remainingCategories.forEach { cat ->
                             FilterChip(
-                                selected = cat.id in state.categoriaFiltroIds,
+                                selected = cat.id in state.selectedCategoryIds,
                                 onClick = { onCategoryFilterChanged(cat.id) },
                                 label = { Text(cat.name) }
                             )
@@ -365,7 +358,6 @@ fun TransactionFilterBottomSheet(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Botão Aplicar
             Button(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(12.dp),
