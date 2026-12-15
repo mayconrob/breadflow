@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonDefaults.outlinedButtonBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -61,15 +62,16 @@ import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.ui.theme.AccentIndigo
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
-import com.mayconrob.breadflow.ui.viewmodel.TransactionDetailEvent
-import com.mayconrob.breadflow.ui.viewmodel.TransactionDetailUiState
-import com.mayconrob.breadflow.ui.viewmodel.TransactionDetailViewModel
+import com.mayconrob.breadflow.ui.TransactionDetailEvent
+import com.mayconrob.breadflow.ui.TransactionDetailUiState
+import com.mayconrob.breadflow.ui.TransactionDetailViewModel
 
 @Composable
 fun TransactionDetailRoute(
@@ -107,13 +109,13 @@ fun TransactionDetailScreen(
     val typeLabel = when (state.type) {
         TransactionType.ENTRY -> stringResource(R.string.text_entry)
         TransactionType.EXIT -> stringResource(R.string.text_exit)
-        null -> ""
+        null -> String.empty
     }
 
     val amountPrefix = when (state.type) {
         TransactionType.ENTRY -> stringResource(R.string.label_positive)
         TransactionType.EXIT -> stringResource(R.string.label_negative)
-        null -> ""
+        null -> String.empty
     }
 
     val categoryColor = remember(state.category) {
@@ -181,22 +183,18 @@ fun TransactionDetailScreen(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Badge do Tipo
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(dynamicAccentColor.copy(alpha = 0.15f))
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            text = typeLabel,
-                            color = dynamicAccentColor,
+                    // Título do Tipo
+                    Text(
+                        text = typeLabel,
+                        style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
-                    }
+                            fontSize = 18.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     // Big Amount
                     Text(
@@ -283,7 +281,7 @@ fun TransactionDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = state.category?.name ?: "",
+                                    text = state.category?.name ?: String.empty,
                                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -464,7 +462,7 @@ fun TransactionDetailScreen(
                     OutlinedButton(
                         onClick = { onEvent(TransactionDetailEvent.OnShowDeleteConfirmation) },
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = ExpenseRed),
-                        border = ButtonDefaults.outlinedButtonBorder.copy(
+                        border = outlinedButtonBorder(enabled = true).copy(
                             brush = androidx.compose.ui.graphics.SolidColor(ExpenseRed.copy(alpha = 0.5f))
                         ),
                         shape = RoundedCornerShape(12.dp),
@@ -472,7 +470,11 @@ fun TransactionDetailScreen(
                             .weight(1f)
                             .height(50.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Delete, contentDescription = null, tint = ExpenseRed)
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = null,
+                            tint = ExpenseRed
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.text_delete),
@@ -506,7 +508,7 @@ fun TransactionDetailScreen(
 
     // Modal de Confirmação de Exclusão
     if (state.showDeleteConfirmation) {
-        val categoryName = state.description.ifBlank { state.category?.name ?: "" }
+        val categoryName = state.description.ifBlank { state.category?.name ?: String.empty }
         AlertDialog(
             onDismissRequest = { onEvent(TransactionDetailEvent.OnDismissDeleteConfirmation) },
             title = {
@@ -554,7 +556,12 @@ fun TransactionDetailScreen(
     if (state.errorMessage != null) {
         AlertDialog(
             onDismissRequest = { onEvent(TransactionDetailEvent.OnDismissError) },
-            title = { Text(stringResource(R.string.title_error_default), fontWeight = FontWeight.Bold) },
+            title = {
+                Text(
+                    stringResource(R.string.title_error_default),
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = { Text(stringResource(state.errorMessage)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(TransactionDetailEvent.OnDismissError) }) {

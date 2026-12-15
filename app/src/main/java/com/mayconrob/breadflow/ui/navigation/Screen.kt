@@ -20,18 +20,17 @@ sealed class Screen(
         icon = Icons.Default.Dashboard
     )
 
-    data object Extrato : Screen(
-        route = "extrato",
+    data object Transactions : Screen(
+        route = "transactions",
         titleRes = R.string.text_bank_statement,
         icon = Icons.AutoMirrored.Filled.ListAlt
     )
 
-    data object Categorias : Screen(
-        route = "categorias",
+    data object Categories : Screen(
+        route = "categories",
         titleRes = R.string.text_categories,
         icon = Icons.Default.Category
     )
-
 
     data object AddTransaction {
         const val ROUTE = "add_transaction?type={type}"
@@ -55,6 +54,6 @@ sealed class Screen(
     }
 
     companion object {
-        val bottomNavItems = listOf(Dashboard, Extrato, Categorias)
+        val bottomNavItems = listOf(Dashboard, Transactions, Categories)
     }
 }

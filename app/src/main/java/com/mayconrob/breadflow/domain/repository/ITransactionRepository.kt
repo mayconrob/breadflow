@@ -5,7 +5,7 @@ import com.mayconrob.breadflow.domain.model.TransactionWithCategory
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 
-interface ITransacaoRepository {
+interface ITransactionRepository {
     val all: Flow<List<TransactionWithCategory>>
     val totalIncome: Flow<BigDecimal?>
     val totalExpenses: Flow<BigDecimal?>

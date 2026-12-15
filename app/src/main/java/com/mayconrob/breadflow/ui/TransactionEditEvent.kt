@@ -1,4 +1,4 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import com.mayconrob.breadflow.domain.enums.TransactionType
 

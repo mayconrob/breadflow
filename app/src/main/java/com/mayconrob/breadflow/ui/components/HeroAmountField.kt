@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mayconrob.breadflow.R
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 
@@ -90,7 +91,7 @@ fun HeroAmountField(
         },
         trailingIcon = {
             if (amountText.isNotEmpty()) {
-                IconButton(onClick = { onAmountChanged("") }) {
+                IconButton(onClick = { onAmountChanged(String.empty) }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.clear_value),

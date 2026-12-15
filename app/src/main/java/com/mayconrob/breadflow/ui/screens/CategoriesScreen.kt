@@ -55,14 +55,14 @@ import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
+import com.mayconrob.breadflow.ui.CategoryManagementUiState
+import com.mayconrob.breadflow.ui.CategoryManagementViewModel
 import com.mayconrob.breadflow.ui.components.AddCategoryDialog
 import com.mayconrob.breadflow.ui.theme.AccentIndigo
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
-import com.mayconrob.breadflow.ui.viewmodel.GerenciamentoCategoriasUiState
-import com.mayconrob.breadflow.ui.viewmodel.GerenciamentoCategoriasViewModel
 import timber.log.Timber
 import java.math.BigDecimal
 
@@ -70,7 +70,7 @@ private const val ERROR_LOADING_CATEGORIES = "Erro ao carregar categorias: %s"
 
 @Composable
 fun CategoriesRoute(
-    viewModel: GerenciamentoCategoriasViewModel = hiltViewModel(),
+    viewModel: CategoryManagementViewModel = hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -116,7 +116,7 @@ fun CategoriesRoute(
 
 @Composable
 fun CategoriesScreen(
-    state: GerenciamentoCategoriasUiState,
+    state: CategoryManagementUiState,
     onAddCategoryClick: () -> Unit,
     onEditCategoryClick: (Category) -> Unit,
     onDeleteCategoryClick: (Category) -> Unit,
@@ -148,7 +148,7 @@ fun CategoriesScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (state.categorias.isEmpty()) {
+            if (state.categories.isEmpty()) {
                 Text(
                     text = stringResource(R.string.text_no_categories_registered),
                     style = MaterialTheme.typography.bodyMedium,
@@ -165,7 +165,7 @@ fun CategoriesScreen(
                     )
                 ) {
 
-                    items(state.categorias) { category ->
+                    items(state.categories) { category ->
                         val isIncome = category.type == TransactionType.ENTRY
 
                         val typeLabel = if (isIncome) stringResource(R.string.text_entry)
@@ -336,7 +336,6 @@ fun CategoriesScreen(
     if (state.errorMessage != null) {
         val errorMsg = state.errorMessage
 
-        // Registra o log no Logcat/Crashlytics apenas quando o erro mudar
         LaunchedEffect(errorMsg) {
             Timber.e(ERROR_LOADING_CATEGORIES, errorMsg)
         }

@@ -1,18 +1,19 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.annotation.StringRes
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.enums.TransactionType
 
 data class AddTransactionUiState(
-    val description: String = "",
-    val amountText: String = "",
+    val description: String = String.empty,
+    val amountText: String = String.empty,
     val type: TransactionType? = null,
     val selectedCategoryId: Long? = null,
-    val note: String = "",
+    val note: String = String.empty,
     val dateTimestamp: Long = System.currentTimeMillis(),
     val createdAtTimestamp: Long = System.currentTimeMillis(),
     val tags: List<String> = emptyList(),
-    val newTagInput: String = "",
+    val newTagInput: String = String.empty,
     val isSaving: Boolean = false,
     @param:StringRes val errorMessage: Int? = null
 )

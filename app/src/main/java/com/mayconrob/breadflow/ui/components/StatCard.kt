@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mayconrob.breadflow.R
 import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 import java.math.BigDecimal
@@ -105,7 +106,7 @@ fun StatCard(
                                     animationSpec = tween(220)
                                 )
                             },
-                            label = ""
+                            label = String.empty
                         ) { visible ->
                             Text(
                                 text = if (visible) Formatters.formatCurrency(amount) else stringResource(
@@ -164,7 +165,7 @@ fun StatCard(
                             )
                         )
                     },
-                    label = ""
+                    label = String.empty
                 ) { visible ->
                     Text(
                         text = if (visible) Formatters.formatCurrency(amount) else stringResource(

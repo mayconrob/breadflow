@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mayconrob.breadflow.R
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.ui.theme.AccentIndigo
 import com.mayconrob.breadflow.ui.theme.DarkCardBorder
@@ -160,7 +161,7 @@ fun TransactionExtraOptionsSection(
                     ),
                     trailingIcon = {
                         if (note.isNotBlank()) {
-                            IconButton(onClick = { onNoteChanged("") }) {
+                            IconButton(onClick = { onNoteChanged(String.empty) }) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
                                     contentDescription = stringResource(R.string.clear_observation),

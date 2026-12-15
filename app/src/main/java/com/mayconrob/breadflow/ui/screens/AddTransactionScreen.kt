@@ -60,9 +60,9 @@ import com.mayconrob.breadflow.ui.theme.DarkCardBorder
 import com.mayconrob.breadflow.ui.theme.DarkSurface
 import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
-import com.mayconrob.breadflow.ui.viewmodel.AddTransactionEvent
-import com.mayconrob.breadflow.ui.viewmodel.AddTransactionUiState
-import com.mayconrob.breadflow.ui.viewmodel.AddTransactionViewModel
+import com.mayconrob.breadflow.ui.AddTransactionEvent
+import com.mayconrob.breadflow.ui.AddTransactionUiState
+import com.mayconrob.breadflow.ui.AddTransactionViewModel
 
 @Composable
 fun AddTransactionRoute(

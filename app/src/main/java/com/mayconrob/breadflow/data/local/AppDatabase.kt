@@ -102,7 +102,7 @@ abstract class AppDatabase : RoomDatabase() {
                         colorHex = "#7CB342" // Verde Lima
                     ),
                     CategoryEntity(
-                        name = "Benefícios",
+                        name = context.getString(R.string.text_category_benefits),
                         type = TransactionType.ENTRY,
                         colorHex = "#FB8C00" // Laranja Âmbar
                     ),

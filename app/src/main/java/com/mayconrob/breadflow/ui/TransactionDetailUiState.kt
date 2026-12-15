@@ -1,17 +1,18 @@
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.annotation.StringRes
+import com.mayconrob.breadflow.common.empty
 import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.Tag
 
 data class TransactionDetailUiState(
     val transactionId: Long = 0L,
-    val description: String = "",
-    val amountText: String = "",
+    val description: String = String.empty,
+    val amountText: String = String.empty,
     val type: TransactionType? = null,
     val category: Category? = null,
-    val note: String = "",
+    val note: String = String.empty,
     val dateTimestamp: Long = 0L,
     val createdAtTimestamp: Long = 0L,
     val tags: List<Tag> = emptyList(),

@@ -39,6 +39,7 @@ import com.mayconrob.breadflow.ui.theme.ExpenseRed
 import com.mayconrob.breadflow.ui.theme.IncomeGreen
 import java.math.BigDecimal
 import androidx.core.graphics.toColorInt
+import com.mayconrob.breadflow.common.empty
 
 @Composable
 fun AddCategoryDialog(
@@ -48,13 +49,13 @@ fun AddCategoryDialog(
 ) {
     val colorOptions = listOf("#4CAF50", "#3F51B5", "#FF9800", "#E91E63", "#9C27B0", "#00BCD4", "#F44336")
 
-    var name by remember { mutableStateOf(categoryToEdit?.name ?: "") }
+    var name by remember { mutableStateOf(categoryToEdit?.name ?: String.empty) }
     var selectedType by remember { mutableStateOf<TransactionType?>(categoryToEdit?.type) }
     var budgetLimitText by remember {
         mutableStateOf(
             if (categoryToEdit != null && categoryToEdit.budgetLimit > BigDecimal.ZERO)
                 categoryToEdit.budgetLimit.toPlainString()
-            else ""
+            else String.empty
         )
     }
     var selectedColor by remember { mutableStateOf<String?>(categoryToEdit?.colorHex) }

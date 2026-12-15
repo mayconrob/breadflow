@@ -1,6 +1,6 @@
 /*
- * CoinFlow - Gestão Financeira Pessoal
- * Copyright (C) 2026 Maycon Roberto GitHub: @mayconrob
+ * BreadFlow - Personal Finance Management
+ * Copyright (C) 2026 Maycon Roberto - GitHub: @mayconrob
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -8,18 +8,18 @@
  * (at your option) any later version.
  */
 
-package com.mayconrob.breadflow.ui.viewmodel
+package com.mayconrob.breadflow.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mayconrob.breadflow.domain.repository.ICategoriaRepository
-import com.mayconrob.breadflow.domain.repository.ITransacaoRepository
+import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.domain.enums.TransactionType
 import com.mayconrob.breadflow.domain.model.Category
 import com.mayconrob.breadflow.domain.model.FinancialSummary
 import com.mayconrob.breadflow.domain.model.Tag
 import com.mayconrob.breadflow.domain.model.Transaction
-import com.mayconrob.breadflow.domain.enums.TransactionType
-import com.mayconrob.breadflow.common.Formatters
+import com.mayconrob.breadflow.domain.repository.ICategoryRepository
+import com.mayconrob.breadflow.domain.repository.ITransactionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,19 +30,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
-import javax.inject.Inject
 import java.util.Calendar
+import javax.inject.Inject
 
 @HiltViewModel
-class PainelFinanceiroViewModel @Inject constructor(
-    private val categoriaRepository: ICategoriaRepository,
-    private val transacaoRepository: ITransacaoRepository
+class FinancialDashboardViewModel @Inject constructor(
+    private val categoryRepository: ICategoryRepository,
+    private val transactionRepository: ITransactionRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(PainelFinanceiroUiState())
-    val uiState: StateFlow<PainelFinanceiroUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(FinancialDashboardUiState())
+    val uiState: StateFlow<FinancialDashboardUiState> = _uiState.asStateFlow()
 
-    val categories: StateFlow<List<Category>> = categoriaRepository.all
+    val categories: StateFlow<List<Category>> = categoryRepository.all
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -58,8 +58,8 @@ class PainelFinanceiroViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             combine(
-                transacaoRepository.all,
-                categoriaRepository.all,
+                transactionRepository.all,
+                categoryRepository.all,
                 _isValuesVisible,
                 _selectedYear,
                 _selectedMonth
@@ -67,33 +67,31 @@ class PainelFinanceiroViewModel @Inject constructor(
 
                 val (startMonth, endMonth) = Formatters.getMonthRange(year, month)
 
-                // 1. Receitas e Despesas do Mês Selecionado (Primeiro ao Último Milissegundo do Mês)
                 val incomeInMonth = transactions
-                    .filter { 
+                    .filter {
                         it.transaction.type == TransactionType.ENTRY &&
-                        it.transaction.dateTimestamp in startMonth..endMonth 
+                        it.transaction.dateTimestamp in startMonth..endMonth
                     }
                     .fold(BigDecimal.ZERO) { acc, item -> acc.add(item.transaction.amount) }
 
                 val expensesInMonth = transactions
-                    .filter { 
+                    .filter {
                         it.transaction.type == TransactionType.EXIT &&
-                        it.transaction.dateTimestamp in startMonth..endMonth 
+                        it.transaction.dateTimestamp in startMonth..endMonth
                     }
                     .fold(BigDecimal.ZERO) { acc, item -> acc.add(item.transaction.amount) }
 
-                // 2. Saldo Acumulado até o último milissegundo do mês selecionado (ignora transações futuras)
                 val incomeUntilEndOfMonth = transactions
-                    .filter { 
+                    .filter {
                         it.transaction.type == TransactionType.ENTRY &&
-                        it.transaction.dateTimestamp <= endMonth 
+                        it.transaction.dateTimestamp <= endMonth
                     }
                     .fold(BigDecimal.ZERO) { acc, item -> acc.add(item.transaction.amount) }
 
                 val expensesUntilEndOfMonth = transactions
-                    .filter { 
+                    .filter {
                         it.transaction.type == TransactionType.EXIT &&
-                        it.transaction.dateTimestamp <= endMonth 
+                        it.transaction.dateTimestamp <= endMonth
                     }
                     .fold(BigDecimal.ZERO) { acc, item -> acc.add(item.transaction.amount) }
 
@@ -105,7 +103,7 @@ class PainelFinanceiroViewModel @Inject constructor(
                     currentBalance = balanceAtEndOfMonth
                 )
 
-                val consumosOrcamento = categories
+                val categoryBudgets = categories
                     .filter { it.type == TransactionType.EXIT && it.budgetLimit > BigDecimal.ZERO }
                     .map { category ->
                         val spent = transactions
@@ -123,26 +121,26 @@ class PainelFinanceiroViewModel @Inject constructor(
                             BigDecimal.ZERO
                         }
 
-                        OrcamentoCategoriaUiState(
-                            categoria = category,
-                            totalGasto = spent,
-                            porcentagemConsumida = pct
+                        CategoryBudgetUiState(
+                            category = category,
+                            totalSpent = spent,
+                            consumedPercentage = pct
                         )
                     }
 
-                val ultimasTransacoes = transactions
+                val recentTransactions = transactions
                     .filter { it.transaction.dateTimestamp <= endMonth }
                     .sortedByDescending { it.transaction.dateTimestamp }
                     .take(5)
 
-                PainelFinanceiroUiState(
-                    resumo = summary,
-                    consumosOrcamento = consumosOrcamento,
-                    ultimasTransacoes = ultimasTransacoes,
+                FinancialDashboardUiState(
+                    summary = summary,
+                    categoryBudgets = categoryBudgets,
+                    recentTransactions = recentTransactions,
                     currentMonthLabel = Formatters.formatMonthYear(year, month),
                     selectedYear = year,
                     selectedMonth = month,
-                    loading = false,
+                    isLoading = false,
                     isValuesVisible = isVisible
                 )
             }.collect { state ->
@@ -169,7 +167,7 @@ class PainelFinanceiroViewModel @Inject constructor(
                 createdAtTimestamp = System.currentTimeMillis(),
                 tags = tags
             )
-            transacaoRepository.insert(transaction)
+            transactionRepository.insert(transaction)
         }
     }
 
